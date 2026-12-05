@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # CampaignHub
 
 Flask·PostgreSQL 기반 인플루언서 공동구매 운영 시스템입니다. 판매자 가입·독립 워크스페이스, 상품 이미지·상세페이지, 인플루언서별 가격·구매 링크, 주문·취소·성과 분석을 제공합니다. 실제 결제·배송 서비스는 아닙니다.
@@ -43,3 +44,6 @@ Windows는 Waitress를 사용합니다. Linux는 `/opt/campaignhub/venv/bin/guni
 원본 MySQL SQL은 database/mysql에 참고 자료로 보관합니다. 웹 런타임은 MySQL 라이브러리를 사용하지 않으며 데이터 이전 도구만 requirements-migration.txt의 PyMySQL을 사용합니다. 상세 변경·제한·보안 개선 사항은 [MIGRATION_REPORT.md](MIGRATION_REPORT.md), 이전 도구는 [database/migration](database/migration/README.md)을 참고하세요.
 
 이메일 확인·비밀번호 재설정·실제 결제/배송/수수료 지급·자동 재고 차감은 미구현입니다. docs/의 이전 MySQL 설계·진행 문서는 당시 구현 기록이며 현재 배포 기준은 루트의 두 문서입니다. 기존 UI/CSS/JS는 유지했습니다.
+=======
+# CampaignHub
+>>>>>>> 95f6a098b8351ca6b2b435b9afc55d2f13eae3be
