@@ -1,0 +1,36 @@
+{% extends 'base.html' %}{% from 'macros.html' import badge, empty, pagination %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">MANAGEMENT</div><h1>{{ cfg.title }} 관리</h1><p class="subtitle">{{ cfg.title }} 정보를 등록하고 운영 이력을 확인하세요.</p></div>
+  <div class="catalog-actions">
+    <a class="button secondary" href="{{ url_for('catalog.form',kind=kind) }}">+ {{ cfg.title }} 등록</a>
+    <button type="submit" form="catalog-edit-selection" class="button" {{ 'disabled' if not rows }}>선택 항목 수정</button>
+  </div>
+</div>
+<form id="catalog-edit-selection" method="get" action="{{ url_for('catalog.edit_selected',kind=kind) }}"></form>
+<section class="panel">
+  <form class="filters" method="get">
+    <label class="sr-only" for="search">이름 검색</label><input id="search" name="q" placeholder="{{ cfg.title }} 이름 검색" value="{{ search }}">
+    {% if kind=='campaigns' %}<label class="sr-only" for="status">상태</label><select id="status" name="status"><option value="">전체 상태</option>{% for value in ['예정','진행','종료'] %}<option {{ 'selected' if status==value }}>{{ value }}</option>{% endfor %}</select>{% endif %}
+    <button class="secondary">검색</button>
+  </form>
+  <p class="hint catalog-edit-hint">목록 왼쪽에서 항목을 선택한 뒤 ‘선택 항목 수정’을 누르세요. 각 행의 ‘수정’ 버튼으로 바로 열 수도 있습니다.</p>
+  <div class="table-scroll"><table class="catalog-table">
+    <thead><tr><th>선택</th><th>ID</th><th>{{ cfg.title }}명</th>
+    {% if kind=='influencers' %}<th>플랫폼</th><th>SNS 계정</th><th>분야</th><th>활성 여부</th>
+    {% elif kind=='products' %}<th>카테고리</th><th class="number">기본가</th><th class="number">재고</th><th>활성 여부</th>
+    {% else %}<th>진행 기간</th><th class="number">판매가</th><th class="number">기본 요율</th><th>상태</th>{% endif %}<th>수정</th></tr></thead>
+    <tbody>{% for row in rows %}{% set record_name=row.name or row.product_name or row.campaign_name %}
+    <tr>
+      <td><input class="catalog-select" type="radio" name="item_id" value="{{ row[cfg.pk] }}" form="catalog-edit-selection" required aria-label="{{ record_name }} 수정 대상으로 선택"></td>
+      <td class="hint">#{{ row[cfg.pk] }}</td>
+      <td><a class="primary-link" href="{{ url_for('catalog.detail',kind=kind,item_id=row[cfg.pk]) }}">{% if kind=='products' and row.image_path %}<img class="table-product-image" src="{{ url_for('static',filename=row.image_path) }}" alt="">{% endif %}{{ record_name }}</a></td>
+      {% if kind=='influencers' %}<td>{{ row.platform }}</td><td>{{ row.account_name or '—' }}</td><td>{{ row.category or '—' }}</td><td>{{ '활성' if row.is_active else '비활성' }}</td>
+      {% elif kind=='products' %}<td>{{ row.category or '—' }}</td><td class="number">{{ row.default_price|won }}원</td><td class="number">{{ row.stock|won }}</td><td>{{ '활성' if row.is_active else '비활성' }}</td>
+      {% else %}<td>{{ row.start_date }} ~ {{ row.end_date }}</td><td class="number">{{ row.sale_price|won }}원</td><td class="number">{{ row.commission_rate }}%</td><td>{{ badge(row.status) }}</td>{% endif %}
+      <td><a class="button secondary row-edit-button" aria-label="{{ record_name }} 수정" href="{{ url_for('catalog.form',kind=kind,item_id=row[cfg.pk]) }}">수정</a></td>
+    </tr>{% else %}{{ empty(8) }}{% endfor %}</tbody>
+  </table></div>
+  {{ pagination(page,count) }}
+</section>
+{% endblock %}

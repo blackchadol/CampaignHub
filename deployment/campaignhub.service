@@ -1,0 +1,24 @@
+[Unit]
+Description=CampaignHub Gunicorn
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=campaignhub
+Group=campaignhub
+WorkingDirectory=/opt/campaignhub
+EnvironmentFile=/etc/campaignhub/campaignhub.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/campaignhub/venv/bin/gunicorn --bind 127.0.0.1:8000 --workers 3 --timeout 30 --forwarded-allow-ips 127.0.0.1 --error-logfile - wsgi:app
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/campaignhub/uploads
+
+[Install]
+WantedBy=multi-user.target

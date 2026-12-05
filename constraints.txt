@@ -1,0 +1,9 @@
+# Runtime transitive versions resolved for Python 3.11 on 2026-12-05.
+blinker==1.9.0
+click==8.5.1
+itsdangerous==2.2.0
+Jinja2==3.1.6
+MarkupSafe==3.0.4
+Werkzeug==3.1.9
+WTForms==3.3.2
+packaging==26.4

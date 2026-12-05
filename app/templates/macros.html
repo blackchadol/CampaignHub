@@ -1,0 +1,4 @@
+{% macro badge(value) %}<span class="badge {{ 'good' if value in ['진행','계약완료','결제완료'] else 'muted-badge' if value in ['종료','취소'] else 'warm' }}">{{ value }}</span>{% endmacro %}
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro empty(columns=1) %}<tr><td colspan="{{ columns }}" class="empty">표시할 데이터가 없습니다.</td></tr>{% endmacro %}
+{% macro pagination(page, count) %}{% set pages = ((count + 19) // 20) %}<div class="pagination"><span>전체 {{ count }}개 · {{ page }} / {{ pages or 1 }} 페이지</span><div>{% if page > 1 %}<a class="button secondary" href="{{ page_url(page-1) }}">이전</a>{% endif %}{% if page < pages %}<a class="button secondary" href="{{ page_url(page+1) }}">다음</a>{% endif %}</div></div>{% endmacro %}

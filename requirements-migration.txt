@@ -1,0 +1,3 @@
+# Only required on the workstation performing the read-only MySQL export/import.
+-r requirements.txt
+PyMySQL[rsa]==1.2.4

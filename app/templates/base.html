@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CampaignHub · 캠페인의 모든 순간{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/polish.css') }}">
+  <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+</head>
+<body class="{{ 'admin-shell' if session.get('admin') and request.path.startswith('/admin') else 'public-shell' }} {{ 'isolated-campaign' if isolated else '' }}">
+{% if session.get('admin') and request.path.startswith('/admin') %}
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard.index') }}"><span class="brand-icon">C</span> CampaignHub<span class="brand-period">.</span></a>
+    <div class="workspace-label"><span class="workspace-monogram">{{ session.get('display_name','A')[:1] }}</span><span>{{ session.get('display_name','관리자') }}<small>{{ 'SELLER WORKSPACE' if session.get('seller_id') else 'ADMIN WORKSPACE' }}</small></span></div>
+    <div class="nav-label">MANAGE YOUR CAMPAIGNS</div>
+    <nav aria-label="관리 메뉴">
+    {% for label, endpoint, args in [('대시보드','dashboard.index',{}),('인플루언서 관리','catalog.listing',{'kind':'influencers'}),('상품 관리','catalog.listing',{'kind':'products'}),('캠페인 관리','catalog.listing',{'kind':'campaigns'}),('샘플 발송','operations.samples',{}),('콘텐츠 관리','operations.contents',{}),('주문 관리','orders.listing',{}),('판매 및 정산 분석','analytics.index',{})] %}
+      {% set target = url_for(endpoint, **args) %}<a class="{{ 'active' if request.path == target else '' }}" href="{{ target }}"><span class="nav-index">{{ '%02d'|format(loop.index) }}</span>{{ label }}</a>
+    {% endfor %}</nav>
+    <div class="sidebar-bottom"><span class="dot"></span> Connected to your business<br><small>캠페인부터 성과까지, 하나의 흐름으로.</small></div>
+  </aside>
+  <div class="workspace"><header class="topbar"><span>WORKSPACE <span class="slash">/</span> {{ session.get('display_name','CampaignHub') }}</span><div class="top-actions"><a href="{{ url_for('orders.storefront') }}">서비스 홈 ↗</a><form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-button">로그아웃</button></form><span class="avatar">{{ session.get('display_name','A')[:1] }}</span></div></header><main>
+{% elif isolated %}
+  <header class="private-header"><span class="brand"><span class="brand-icon">C</span>{{ offer.shop_name if offer is defined else 'CampaignHub' }}</span><span class="private-label">◇ CREATOR EXCLUSIVE</span></header><main class="public-main campaign-main">
+{% else %}
+  <header class="public-header"><a class="brand" href="{{ url_for('orders.storefront') }}"><span class="brand-icon">C</span> CampaignHub<span class="brand-period">.</span></a><nav class="public-nav"><a href="{{ url_for('dashboard.index') if session.get('admin') else url_for('auth.login') }}">{{ '워크스페이스' if session.get('admin') else '로그인' }}</a>{% if not session.get('admin') %}<a class="button" href="{{ url_for('auth.signup') }}">판매자 시작하기 ↗</a>{% endif %}</nav></header><main class="public-main">
+{% endif %}
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="notice {{ category }}" role="status">{{ message }}</div>{% endfor %}{% endwith %}
+{% block content %}{% endblock %}
+</main>{% if session.get('admin') and request.path.startswith('/admin') %}</div>{% endif %}
+<dialog id="confirm-dialog"><h2>변경 사항을 적용할까요?</h2><p id="confirm-message"></p><div class="actions"><button type="button" id="confirm-no" class="secondary">돌아가기</button><button type="button" id="confirm-yes">적용하기</button></div></dialog>
+{% block scripts %}{% endblock %}
+</body></html>

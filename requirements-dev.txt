@@ -1,0 +1,3 @@
+-r requirements.txt
+sqlglot==30.31.0
+
